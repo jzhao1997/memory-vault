@@ -87,10 +87,11 @@ Nobody has run this in Cursor yet. It is written from Cursor's documentation. If
 open an issue and say what happened.
 
 ```
-git clone https://github.com/jzhao1997/memory-vault ~/.cursor/plugins/local/memory-vault
+git clone https://github.com/jzhao1997/memory-vault "$HOME/.cursor/plugins/local/memory-vault"
 ```
 
-Restart Cursor and ask the agent to run the memory-vault setup skill.
+That is `~/.cursor/plugins/local/memory-vault`, where Cursor looks for local plugins. Restart Cursor,
+type `/` in the chat and choose the memory-vault setup skill.
 
 ## Set up
 
@@ -102,7 +103,8 @@ Setup is a short conversation. It shows every change before it makes it:
    a file of yours, and it refuses a folder that has an `AGENTS.md` or `CLAUDE.md` of its own.
 3. **Git.** It makes the folder a repo, unless it is one, with a first commit under your own Git
    name. If you like, it then pushes to a *private* GitHub repo. With `gh` signed in it creates the
-   repo; without, it tells you how to make one in the browser.
+   repo; without, it tells you how to make one in the browser. It remembers your answer: nothing is
+   ever pushed to a remote you did not agree to.
 4. **Access.** It offers to add the vault to the folders the tool may write to, in
    `~/.claude/settings.json` or `~/.codex/config.toml`. The tool may still ask before it runs Git.
 
@@ -118,9 +120,9 @@ Then start a new session. It begins with the vault's rules.
 
 - **Work as usual.** When a topic is in the index, the agent reads its page before it answers.
 - **End a session that decided something with wrap:** `/memory-vault:wrap` in Claude Code,
-  `$memory-vault:wrap` in Codex; in Cursor, ask for it by name. It writes the daily note, updates the
-  index, commits every vault file the session changed, and pushes if the vault has a remote. If
-  nothing was decided, it writes nothing.
+  `$memory-vault:wrap` in Codex; in Cursor, type `/` and choose it. It writes the daily note, updates
+  the index, commits every vault file the session changed, and pushes if you agreed to that in setup.
+  If nothing was decided, it writes nothing.
 - **Ask for a wiki page** when you have explained something twice: "write down how our deploys work".
 - **Ask for a plan** when work will span sessions. It goes in `Plans/`, and nothing in it is started
   until you approve it.
@@ -181,7 +183,7 @@ place of `~/memory`:
 
 ```
 git clone https://github.com/jzhao1997/memory-vault
-git diff --no-index ~/memory/AGENTS.md memory-vault/template/AGENTS.md
+git diff --no-index "$HOME/memory/AGENTS.md" memory-vault/template/AGENTS.md
 ```
 
 ## Without the plugin

@@ -121,6 +121,15 @@ odd_path() {
   assert_contains "$OUT" "${name//\"/\\\"}. Its rules"
 }
 
+# In UTF-8 à ends in the byte A0, which some systems take for a space.
+path_ends_in_a0() {
+  new_vault voilà
+  printf '# Rules\n' > "$VAULT/AGENTS.md"
+  printf ' %s\t\r\n' "$VAULT" > "$HOME/.memory-vault/path"
+  hook
+  assert_contains "$OUT" "the vault is at $VAULT."
+}
+
 cursor_json() {
   new_vault
   printf 'say "hi" \\ a\tb & c\nsecond \033 line\r\nend\n' > "$VAULT/AGENTS.md"
@@ -150,5 +159,5 @@ userprofile_without_home() {
 }
 
 run_tests no_path_file empty_path_file vault_missing rules_missing normal at_limit over_limit \
-  bytes_not_characters powershell_path_file odd_path cursor_json writes_nothing \
+  bytes_not_characters powershell_path_file odd_path path_ends_in_a0 cursor_json writes_nothing \
   userprofile_without_home

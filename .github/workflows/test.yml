@@ -14,7 +14,5 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0 # one test reads every commit
       # Named in full: on macOS this is Bash 3.2, the oldest the scripts support.
       - run: /bin/bash tests/run.sh

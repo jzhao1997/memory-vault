@@ -90,6 +90,33 @@ wrapper_skips_wsl() {
   assert_eq "$(run_without_git_bash "$(cygpath -w /bin)")" "$(bash scripts/session-start)"
 }
 
+# The default install puts only Git's cmd folder on the PATH, wherever Git itself is.
+wrapper_finds_bash_beside_git() {
+  [ -n "$WINDOWS" ] || return 0
+  make_vault
+  assert_eq "$(run_without_git_bash "$(cygpath -w /cmd)")" "$(bash scripts/session-start)"
+}
+
+# The folder is quoted as the setup skill says.
+wrapper_keeps_the_folder() {
+  new_home
+  local name folder
+  for name in "my memory" "O'Brien" "R&D" "a^b" "(x86) é 记忆"; do
+    folder="$HOME/$name"
+    if [ -n "$WINDOWS" ]; then
+      folder=$(cygpath -w "$folder")
+      run_wrapper vault copy "\"\`\"$folder\`\"\"" > /dev/null
+      run_wrapper vault save-path "\"\`\"$folder\\\`\"\"" > /dev/null
+    else
+      run_wrapper vault copy "$folder" > /dev/null
+      run_wrapper vault save-path "$folder/" > /dev/null
+    fi
+    [ -f "$HOME/$name/AGENTS.md" ] || fail "no vault in [$name]: $(ls "$HOME")"
+    [ "$(cat "$HOME/.memory-vault/path")/AGENTS.md" -ef "$HOME/$name/AGENTS.md" ] ||
+      fail "[$name] was saved as [$(cat "$HOME/.memory-vault/path")]"
+  done
+}
+
 wrapper_is_executable() {
   assert_contains "$(git ls-files -s scripts/run.cmd)" "100755"
 }
@@ -107,4 +134,5 @@ readme_commands() {
 }
 
 run_tests versions_match names_match wrapper_runs wrapper_passes_on_the_status \
-  wrapper_without_bash wrapper_skips_wsl wrapper_is_executable readme_commands
+  wrapper_without_bash wrapper_skips_wsl wrapper_finds_bash_beside_git \
+  wrapper_keeps_the_folder wrapper_is_executable readme_commands

@@ -9,16 +9,17 @@ LC_ALL=C
 # Claude Code passes on about 10 000 characters of a hook's output, Codex about 2 500 tokens.
 MAX_BYTES=8000
 
-# Sets VAULT to the path in the path file, or to nothing. The file may come from any editor or
-# shell, so a byte-order mark, a carriage return, outer spaces and Windows separators are accepted.
+# Sets VAULT to the path in the path file, or to nothing. The file may have been written by hand, so
+# a UTF-8 byte-order mark, a carriage return, outer spaces and Windows separators are accepted.
 read_vault_path() {
   local file="${HOME:-${USERPROFILE:-}}/.memory-vault/path"
   VAULT=
   [ -f "$file" ] && [ -r "$file" ] || return
   IFS= read -r VAULT < "$file"
   VAULT=${VAULT#$'\xef\xbb\xbf'}
-  VAULT=${VAULT#"${VAULT%%[![:space:]]*}"}
-  VAULT=${VAULT%"${VAULT##*[![:space:]]}"}
+  # Not [:space:]: byte by byte, some systems count A0 as a space, and it ends letters such as à.
+  VAULT=${VAULT#"${VAULT%%[! $'\t\r']*}"}
+  VAULT=${VAULT%"${VAULT##*[! $'\t\r']}"}
   # Elsewhere than in a Windows path, a backslash is an ordinary character.
   case "$VAULT" in
     [A-Za-z]:\\* | \\\\*) VAULT=${VAULT//\\//} ;;

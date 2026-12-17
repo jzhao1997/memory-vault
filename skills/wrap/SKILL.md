@@ -19,6 +19,9 @@ A daily note records **why we decided X today**: reasoning, corrections, rejecte
 where work stopped. If the session had no durable decision or reasoning, say so and stop: write
 nothing, commit nothing.
 
+Then run `git status --short` in the vault. If `index.md` or today's note already has changes that
+this session did not make, they would go into your commit: say so, and ask whether to include them.
+
 ## 2. Write `Daily/YYYY-MM-DD.md`
 
 One note per day, with no suffixed variants. If today's note exists, merge into it: broaden the
@@ -56,10 +59,14 @@ there, staged or not; they stay as they are.
 1. Run `git status --short` in the vault. If it is not a repo, say that setup can make it one, and
    go to the report.
 2. `git add -- <files>` for the files that are new, then
-   `git commit -m "Daily note YYYY-MM-DD: <headline>" -- <files>`, naming each file. The commit is
-   made with the user's own Git identity; don't change it.
-3. If the vault has a remote, `git push` (`git push -u origin HEAD` if the branch has no upstream).
-   If it fails, keep the commit and pass on Git's message. Don't force, pull, or resolve a conflict.
+   `git commit -m "Daily note YYYY-MM-DD: <headline>" -- <files>`, naming each file. For a file that
+   was moved, a plan that went to the archive for example, name the old path and the new one. The
+   commit is made with the user's own Git identity; don't change it.
+3. Push only if `git config --local memory-vault.push` prints `true`: the user has then agreed, in
+   setup, that the notes go to this remote. Use `git push`, or `git push -u origin HEAD` if the branch
+   has no upstream. If it fails, keep the commit and pass on Git's message. Don't force, pull, or
+   resolve a conflict. If there is a remote and the setting is missing, don't push; say that setup
+   asks about it. If it is `false`, don't push.
 
 ## 5. Report
 

@@ -16,10 +16,11 @@ safe: find what is already done and do only what is missing.
 **The scripts** are in `../../scripts` from this skill's folder:
 
 - In Bash, Git Bash included: `bash <scripts>/vault <command> <folder>`
-- In PowerShell: `& "<scripts>/run.cmd" vault <command> <folder>`
+- In PowerShell: ``& "<scripts>/run.cmd" vault <command> "`"<folder>`""``, with the doubled quotes
+  as they are here, or a folder such as `R&D` is cut in two.
 
-Quote the folder; it may hold spaces. If a script prints nothing at all on Windows, Git for Windows
-is missing: say so and stop. If `git --version` fails, ask the user to install Git, and stop.
+Quote the folder; it may hold spaces. If a script prints nothing at all on Windows, no Git Bash was
+found: say that Git for Windows is needed, and stop. If `git --version` fails, ask the user to install Git, and stop.
 
 ## 1. Where
 
@@ -46,14 +47,17 @@ before everything else.
 
 ## 3. Git
 
-The vault is the user's own repo. If it already has a commit and a remote, go to step 4.
+The vault is the user's own repo. Nothing is left to do here, and you can go to step 4, only if all
+three hold: `git ls-files --error-unmatch AGENTS.md index.md` succeeds, there is a remote, and
+`git config --local memory-vault.push` prints `true` or `false`. Otherwise do what is missing.
 
 1. If the folder is not a repo, run `git init` in it.
 2. If `git config user.name` or `git config user.email` is empty there, ask for both and set them
    with `git config --local`. Otherwise use what is configured.
-3. Commit the files `vault copy` created, and only those:
-   `git add -- <files>`, then `git commit -m "Start the memory vault" -- <files>`. If the folder held
-   other files, say they are not committed and leave them to the user.
+3. If `AGENTS.md` or `index.md` is not in Git yet, commit the files `vault copy` created, and only
+   those: `git add -- <files>`, then `git commit -m "Start the memory vault" -- <files>`. If the folder
+   holds other files that are not committed, notes from before it had Git for example, list them and
+   commit them only after a yes.
 4. If there is no remote, offer a **private** GitHub repo, so that the notes have a copy and can
    reach another machine. If the user says no, the vault stays on this machine; they can run setup
    again later. After a yes:
@@ -62,8 +66,11 @@ The vault is the user's own repo. If it already has a commit and a remote, go to
    - Otherwise ask the user to create an empty repo at https://github.com/new, with **Private**
      chosen and no README, and to give you its URL. Then run `git remote add origin <url>` and
      `git push -u origin HEAD`.
-5. If there is already a remote, keep it. Ask whether it is private and whether to push to it. Push
-   only after a yes to both.
+5. If there was a remote already, keep it. Say which it is, and ask whether it is private and whether
+   the notes may be pushed there. Push only after a yes to both.
+6. Record the answer, because the wrap skill pushes only if it is `true`:
+   `git config --local memory-vault.push true` once the user has agreed to a private remote, `false`
+   if they said no to a remote that is there.
 
 If a push fails, show Git's message and carry on: the vault works without it. Signing in is between
 the user and Git or `gh`. Never ask for, read or store a password or token, and never force a push.
@@ -83,7 +90,8 @@ and give the user the line to add. If the folder is already listed, there is not
 
 ## 5. Finish
 
-Run `vault save-path <folder>`. Then tell the user, in a few lines:
+Run `vault save-path <folder>`. It prints the path it saved: check that this is the folder the user
+chose, and if not, say so and correct it. Then tell the user, in a few lines:
 
 - where the vault is, whether it is committed, and whether it has a remote;
 - anything they declined or that failed, and how to do it later;
