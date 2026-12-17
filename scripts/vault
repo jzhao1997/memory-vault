@@ -1,0 +1,98 @@
+#!/usr/bin/env bash
+# What the setup skill does to a folder. Never overwrites a file of the user's.
+#
+#   vault inspect <folder>    says what is there: empty, vault, has-rules or other; then, if the
+#                             folder would be part of another repo, "inside-repo <its root>"
+#   vault copy <folder>       adds the template's files that are not there
+#   vault save-path <folder>  makes it the vault that sessions load
+
+TEMPLATE="$(cd "$(dirname "$0")/../template" && pwd)"
+HOME_FOLDER=${HOME:-${USERPROFILE:-}}
+
+die() {
+  echo "memory-vault: $1" >&2
+  exit "${2:-1}"
+}
+
+on_windows() {
+  command -v cygpath > /dev/null 2>&1
+}
+
+# Prints the one word for what is in $1.
+kind() {
+  if [ -d "$1" ]; then
+    if [ -f "$1/AGENTS.md" ] && [ -f "$1/index.md" ] && [ -d "$1/Daily" ]; then
+      echo vault
+    elif [ -e "$1/AGENTS.md" ] || [ -e "$1/CLAUDE.md" ]; then
+      echo has-rules
+    elif [ -z "$(ls -A "$1" | grep -vx '\.git')" ]; then
+      echo empty
+    else
+      echo other
+    fi
+  elif [ -e "$1" ]; then
+    echo other
+  else
+    echo empty
+  fi
+}
+
+inspect() {
+  kind "$1"
+  local parent=$1
+  while ! [ -d "$parent" ]; do parent=$(dirname "$parent"); done
+  local root prefix
+  root=$(git -C "$parent" rev-parse --show-toplevel 2> /dev/null) || return 0
+  prefix=$(git -C "$parent" rev-parse --show-prefix)
+  # A folder that is a repo's root is the vault's own repo.
+  if [ "$parent" != "$1" ] || [ -n "$prefix" ]; then echo "inside-repo $root"; fi
+}
+
+# Copies the template's file $2 into the folder $1, unless it is there.
+copy_file() {
+  local name=$2
+  [ "$name" = gitignore ] && name=.gitignore
+  if [ -e "$1/$name" ] || [ -L "$1/$name" ]; then
+    echo "kept $name"
+    return
+  fi
+  mkdir -p "$(dirname "$1/$name")" && cat "$TEMPLATE/$2" > "$1/$name" || die "could not create $1/$name"
+  echo "created $name"
+}
+
+copy() {
+  [ "$(kind "$1")" != has-rules ] || die "$1 has rules of its own (AGENTS.md or CLAUDE.md); nothing was copied"
+  mkdir -p "$1" || die "could not create $1"
+  local file
+  # The rules come last: a copy that is cut short can then be run again.
+  (cd "$TEMPLATE" && find . -type f ! -path ./AGENTS.md ! -path ./CLAUDE.md | sort) |
+    while IFS= read -r file; do copy_file "$1" "${file#./}"; done
+  [ "${PIPESTATUS[1]}" = 0 ] || exit 1
+  copy_file "$1" AGENTS.md
+  copy_file "$1" CLAUDE.md
+}
+
+save_path() {
+  [ "$(kind "$1")" = vault ] || die "$1 is not a vault; the path was not saved"
+  local path
+  path=$(cd "$1" && pwd) || die "could not open $1"
+  if on_windows; then path=$(cygpath -m "$path"); fi
+  mkdir -p "$HOME_FOLDER/.memory-vault" && printf '%s\n' "$path" > "$HOME_FOLDER/.memory-vault/path" ||
+    die "could not write $HOME_FOLDER/.memory-vault/path"
+  echo "saved $path"
+}
+
+[ $# = 2 ] && [ -n "$2" ] || die "usage: vault inspect|copy|save-path <folder>" 2
+folder=$2
+case "$folder" in
+  "~") folder=$HOME_FOLDER ;;
+  "~/"* | "~\\"*) folder="$HOME_FOLDER/${folder#??}" ;;
+esac
+if on_windows; then folder=$(cygpath -u "$folder"); fi
+
+case "$1" in
+  inspect) inspect "$folder" ;;
+  copy) copy "$folder" ;;
+  save-path) save_path "$folder" ;;
+  *) die "usage: vault inspect|copy|save-path <folder>" 2 ;;
+esac
