@@ -9,7 +9,7 @@ change; keep them free of anything that only one tool understands.
 | Path | Holds | Write when |
 |------|-------|------------|
 | `index.md` | Topic to page routing, open plans, recent sessions | A page or plan is added; every wrap |
-| `Daily/YYYY-MM-DD.md` | *Why we decided X today*; one note per day | After meaningful work |
+| `Daily/YYYY-MM-DD.md` | *Why we decided X today*; one note per day | The user asks to wrap up |
 | `Wiki/<project>/` | *How this project works now*; flat, one topic per page | Knowledge applies to one project |
 | `Wiki/` (top level) | Patterns, gotchas and principles | It would help on a *different* codebase |
 | `Plans/YYYY-MM-DD-<slug>.md` | Open initiatives; closed ones in `Plans/archive/` | Work spans sessions |

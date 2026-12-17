@@ -56,7 +56,7 @@ claude plugin marketplace add jzhao1997/memory-vault
 claude plugin install memory-vault@memory-vault
 ```
 
-Start a session and type `/memory-vault:setup`.
+Start a session and say "set up my memory vault", or type `/memory-vault:setup`.
 
 ### Codex
 
@@ -109,10 +109,10 @@ Then start a new session. It begins with the vault's rules.
 ## Using it
 
 - **Work as usual.** When a topic is in the index, the agent reads its page before it answers.
-- **End a session that decided something with wrap:** `/memory-vault:wrap` in Claude Code,
-  `$memory-vault:wrap` in Codex; in Cursor, type `/` and choose it. It writes the daily note, updates
-  the index, commits every vault file the session changed, and pushes if you agreed to that in setup.
-  If nothing was decided, it writes nothing.
+- **End a session that decided something by saying "wrap up"**, or type `/memory-vault:wrap` in
+  Claude Code, `$memory-vault:wrap` in Codex. It writes the daily note, updates the
+  index, commits every vault file the session changed, and pushes if you agreed to that in setup. If
+  nothing was decided, it writes nothing. The agent does not start it unasked.
 - **Ask for a wiki page** when you have explained something twice: "write down how our deploys work".
 - **Ask for a plan** when work will span sessions. It goes in `Plans/`, and nothing in it is started
   until you approve it.

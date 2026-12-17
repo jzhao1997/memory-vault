@@ -1,7 +1,6 @@
 ---
 name: setup
-description: Creates or connects the user's memory vault, the folder of notes their agents share. Use only when the user asks to set up, connect or move it.
-disable-model-invocation: true
+description: Creates or connects the user's memory vault, the folder of notes their agents share. Use when the user asks to set up, connect or move it, and never on your own.
 ---
 
 # Set up the memory vault

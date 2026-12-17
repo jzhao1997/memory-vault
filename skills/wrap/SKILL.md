@@ -1,7 +1,6 @@
 ---
 name: wrap
-description: Writes today's daily note in the user's memory vault, updates its index, and commits. Runs only when the user asks to wrap up the session.
-disable-model-invocation: true
+description: Writes today's daily note in the user's memory vault, updates its index, and commits. Use when the user asks to wrap up, in any words ("wrap up", "let's wrap", "write down what we decided today"). Never start it on your own because the work seems finished.
 ---
 
 # Wrap up the session
