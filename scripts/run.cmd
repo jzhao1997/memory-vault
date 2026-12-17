@@ -16,7 +16,10 @@ if not defined BASH_EXE for /f "delims=" %%G in ('"%SystemRoot%\System32\where.e
 
 rem Any other Bash on the PATH, but not the launchers of WSL, which has another home folder.
 rem where.exe is named in full, and $PATH: keeps it from looking in the current folder.
-if not defined BASH_EXE for /f "delims=" %%B in ('"%SystemRoot%\System32\where.exe" $PATH:bash.exe 2^>nul') do if not defined BASH_EXE if /i not "%%~dpB"=="%SystemRoot%\System32\" if /i not "%%~dpB"=="%SystemRoot%\Sysnative\" if /i not "%%~dpB"=="%LOCALAPPDATA%\Microsoft\WindowsApps\" set "BASH_EXE=%%B"
+rem The Store's folder may be given by its long or its short name, so the short ones (s) are compared.
+set "STORE="
+if defined LOCALAPPDATA for %%L in ("%LOCALAPPDATA%\Microsoft\WindowsApps\bash.exe") do set "STORE=%%~dpsL"
+if not defined BASH_EXE for /f "delims=" %%B in ('"%SystemRoot%\System32\where.exe" $PATH:bash.exe 2^>nul') do if not defined BASH_EXE if /i not "%%~dpB"=="%SystemRoot%\System32\" if /i not "%%~dpB"=="%SystemRoot%\Sysnative\" if /i not "%%~dpsB"=="%STORE%" set "BASH_EXE=%%B"
 
 rem Without Bash there is nothing to run. A session must start all the same.
 if not defined BASH_EXE exit /b 0

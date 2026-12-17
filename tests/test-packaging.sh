@@ -63,9 +63,10 @@ wrapper_passes_on_the_status() {
 # bash.exe and the system's own folder on the PATH, then the folders given. Both launch WSL.
 run_without_git_bash() {
   local fake
-  fake=$(cygpath -w "$SCRATCH")\\fake
-  mkdir -p "$SCRATCH/fake/Microsoft/WindowsApps"
-  cp "$(cygpath -u "$SYSTEMROOT")/System32/where.exe" "$SCRATCH/fake/Microsoft/WindowsApps/bash.exe"
+  mkdir -p "$SCRATCH/local app data/Microsoft/WindowsApps"
+  # The short name (LOCALA~1), which Windows itself uses in some environment variables.
+  fake=$(cygpath -d "$SCRATCH/local app data")
+  cp "$(cygpath -u "$SYSTEMROOT")/System32/where.exe" "$SCRATCH/local app data/Microsoft/WindowsApps/bash.exe"
   powershell.exe -NoProfile -Command "
     # Windows sets ProgramFiles from ProgramW6432 in every new process.
     \$env:ProgramFiles = '$fake'; \$env:ProgramW6432 = '$fake'
