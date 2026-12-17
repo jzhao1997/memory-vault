@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# Prints what a session is told at its start: where the user's memory vault is, and its rules.
+# With "cursor", prints the same text as the JSON object Cursor expects.
+# Always exits 0 and writes nothing to disk: a broken vault must not stop a session.
+
+# Bytes, not characters: the limit is in bytes, and escaping ASCII bytes leaves UTF-8 intact.
+LC_ALL=C
+
+# Claude Code passes on about 10 000 characters of a hook's output, Codex about 2 500 tokens.
+MAX_BYTES=8000
+
+# Sets VAULT to the path in the path file, or to nothing. The file may come from any editor or
+# shell, so a byte-order mark, a carriage return, outer spaces and Windows separators are accepted.
+read_vault_path() {
+  local file="${HOME:-${USERPROFILE:-}}/.memory-vault/path"
+  VAULT=
+  [ -f "$file" ] && [ -r "$file" ] || return
+  IFS= read -r VAULT < "$file"
+  VAULT=${VAULT#$'\xef\xbb\xbf'}
+  VAULT=${VAULT#"${VAULT%%[![:space:]]*}"}
+  VAULT=${VAULT%"${VAULT##*[![:space:]]}"}
+  # Elsewhere than in a Windows path, a backslash is an ordinary character.
+  case "$VAULT" in
+    [A-Za-z]:\\* | \\\\*) VAULT=${VAULT//\\//} ;;
+  esac
+}
+
+print_text() {
+  local rules="$VAULT/AGENTS.md"
+  if [ -z "$VAULT" ]; then
+    echo "memory-vault: the plugin is installed but no vault is set up. The memory-vault setup skill creates one. Do not mention this unless the user asks about memory."
+  elif ! [ -f "$rules" ] || ! [ -r "$rules" ]; then
+    echo "memory-vault: the vault at $VAULT was not found. Tell the user once; the memory-vault setup skill can point to its new place."
+  elif [ "$(wc -c < "$rules")" -gt "$MAX_BYTES" ]; then
+    echo "memory-vault: the vault is at $VAULT. Its rules are too long to load here: read $rules in full before anything else, and tell the user to shorten it to under $MAX_BYTES bytes."
+  else
+    printf '%s\n\n' "memory-vault: the vault is at $VAULT. Its rules follow; every path in them is relative to it."
+    cat "$rules"
+  fi
+}
+
+# Prints $1 as the inside of a JSON string.
+escape_json() {
+  local text=$1 code hex char
+  text=${text//\\/\\\\}
+  text=${text//\"/\\\"}
+  text=${text//$'\n'/\\n}
+  text=${text//$'\r'/\\r}
+  text=${text//$'\t'/\\t}
+  for ((code = 1; code < 32; code++)); do
+    printf -v hex '%02x' "$code"
+    printf -v char "\\x$hex"
+    text=${text//"$char"/\\u00$hex}
+  done
+  printf '%s' "$text"
+}
+
+read_vault_path
+if [ "${1:-}" = cursor ]; then
+  text=$(print_text)
+  printf '{"additional_context": "%s"}\n' "$(escape_json "$text")"
+else
+  print_text
+fi
+exit 0
