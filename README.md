@@ -3,7 +3,7 @@
 [![test](https://github.com/jzhao1997/memory-vault/actions/workflows/test.yml/badge.svg)](https://github.com/jzhao1997/memory-vault/actions/workflows/test.yml)
 
 A memory for your coding agents: a folder of Markdown notes, in your own private Git repo, that
-Claude Code, Codex and Cursor all read and write.
+Claude Code and Codex both read and write. Cursor support is experimental.
 
 ## The problem
 
@@ -52,9 +52,10 @@ On Wednesday, in a new session, perhaps in another tool:
 
 ## Install
 
-You need [Git](https://git-scm.com), on Windows [Git for Windows](https://git-scm.com/download/win).
-Nothing else is required. [Obsidian](https://obsidian.md) is a pleasant way to read the vault, and
-optional.
+You need [Git](https://git-scm.com). On Windows that is
+[Git for Windows](https://git-scm.com/download/win), because the plugin's scripts run in the Bash it
+brings. Two things are optional: [Obsidian](https://obsidian.md), a pleasant way to read the vault,
+and [`gh`](https://cli.github.com), with which setup can create your GitHub repo for you.
 
 ### Claude Code
 
@@ -95,24 +96,31 @@ Restart Cursor and ask the agent to run the memory-vault setup skill.
 
 Setup is a short conversation. It shows every change before it makes it:
 
-1. **Where the vault goes.** `~/memory`, unless you name another folder.
+1. **Where the vault goes.** `~/memory` (on Windows `C:\Users\<you>\memory`), unless you name
+   another folder.
 2. **What goes in.** It copies the starting files from [`template/`](template). It never overwrites
-   a file of yours.
-3. **Git.** It makes the folder a repo with a first commit under your own Git name. If you like, it
-   also creates a *private* GitHub repo and pushes to it.
-4. **Access.** It offers to let the tool write to the vault without asking each time.
+   a file of yours, and it refuses a folder that has an `AGENTS.md` or `CLAUDE.md` of its own.
+3. **Git.** It makes the folder a repo, unless it is one, with a first commit under your own Git
+   name. If you like, it then pushes to a *private* GitHub repo. With `gh` signed in it creates the
+   repo; without, it tells you how to make one in the browser.
+4. **Access.** It offers to add the vault to the folders the tool may write to, in
+   `~/.claude/settings.json` or `~/.codex/config.toml`. The tool may still ask before it runs Git.
 
 Then start a new session. It begins with the vault's rules.
 
-**A second tool:** install the plugin there and run setup again. It finds the same vault.
-**A second machine:** clone your vault repo, then run setup and give it that folder.
+- **A second tool:** install the plugin there and run setup again. It finds the same vault, because
+  the vault's path is in `~/.memory-vault/path`, which belongs to no tool.
+- **A second machine:** clone your vault repo, install the plugin, run setup and give it that folder.
+  From then on, run `git pull` in the vault when you change machines. The plugin pushes but never
+  pulls: if both machines have new commits, the push fails, the agent tells you, and you merge.
 
 ## Using it
 
 - **Work as usual.** When a topic is in the index, the agent reads its page before it answers.
 - **End a session that decided something with wrap:** `/memory-vault:wrap` in Claude Code,
-  `$memory-vault:wrap` in Codex. It writes the daily note, updates the index, commits, and pushes if
-  the vault has a remote. If nothing was decided, it writes nothing.
+  `$memory-vault:wrap` in Codex; in Cursor, ask for it by name. It writes the daily note, updates the
+  index, commits every vault file the session changed, and pushes if the vault has a remote. If
+  nothing was decided, it writes nothing.
 - **Ask for a wiki page** when you have explained something twice: "write down how our deploys work".
 - **Ask for a plan** when work will span sessions. It goes in `Plans/`, and nothing in it is started
   until you approve it.
@@ -141,8 +149,8 @@ pages become useful as they grow, one explanation at a time.
   every earlier version of a page is in Git.
 - **A plan has exactly one status:** `proposed`, `approved`, `in-progress`, `implemented` or
   `rejected`. Only you approve, so an agent never starts building from an idea.
-- **A hook loads the rules.** A line that asks the agent to read them first can be skipped. A hook
-  cannot.
+- **A hook loads the rules.** A line that asks the agent to read them first can be skipped. With the
+  hook they are already there, and the agent only has to follow them.
 - **You decide when to write.** A log of everything is as hard to use as no log. Wrap keeps the
   decisions and the reasons.
 
@@ -157,9 +165,16 @@ pages become useful as they grow, one explanation at a time.
 
 ## Changing the rules
 
-`AGENTS.md` in your vault is your copy. Change it as you like. The plugin loads it whole if it is at
-most 8000 bytes, and otherwise asks the agent to read it and to tell you to shorten it. Updating the
-plugin never touches your vault.
+`AGENTS.md` in your vault is your copy. Change it as you like, but keep it under 8000 bytes. A longer
+one does not fit in what a hook may print, so the plugin can then only ask the agent to read it.
+
+Updating the plugin never touches your vault:
+
+```
+claude plugin marketplace update memory-vault
+claude plugin update memory-vault@memory-vault
+codex plugin marketplace upgrade memory-vault
+```
 
 To see what a newer version of the template changed, compare the two, with your vault's path in
 place of `~/memory`:
