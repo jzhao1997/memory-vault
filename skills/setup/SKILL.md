@@ -98,4 +98,7 @@ chose, and if not, say so and correct it. Then tell the user, in a few lines:
 - what to do next: start a new session, which will begin with the vault's rules. In Codex, start a
   session, run `/hooks` and trust the memory-vault hook first; without that the rules are not loaded;
 - that the wrap skill writes down what a session decided (`/memory-vault:wrap` in Claude Code,
-  `$memory-vault:wrap` in Codex), and that the rules in `AGENTS.md` are theirs to change.
+  `$memory-vault:wrap` in Codex), and that the rules in `AGENTS.md` are theirs to change;
+- that to read the vault themselves they can open the folder in Obsidian (free, optional) with "Open
+  folder as vault", and that any Markdown editor works too. Only mention it: don't ask, check for it
+  or install it.

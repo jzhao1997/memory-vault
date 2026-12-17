@@ -54,8 +54,8 @@ On Wednesday, in a new session, perhaps in another tool:
 
 You need [Git](https://git-scm.com). On Windows that is
 [Git for Windows](https://git-scm.com/download/win), because the plugin's scripts run in the Bash it
-brings. Two things are optional: [Obsidian](https://obsidian.md), a pleasant way to read the vault,
-and [`gh`](https://cli.github.com), with which setup can create your GitHub repo for you.
+brings. Two things are optional: [Obsidian](https://obsidian.md), a pleasant way to read the vault
+(choose "Open folder as vault"; the links and the tables of pages and plans work there), and [`gh`](https://cli.github.com), with which setup can create your GitHub repo for you.
 
 ### Claude Code
 
