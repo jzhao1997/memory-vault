@@ -8,7 +8,8 @@
             "type": "command",
             "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/session-start\"",
             "commandWindows": "& \"${CLAUDE_PLUGIN_ROOT}/scripts/run.cmd\" session-start",
-            "timeout": 10
+            "timeout": 10,
+            "statusMessage": "Loading your memory vault's rules"
           }
         ]
       }
