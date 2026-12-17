@@ -1,0 +1,14 @@
+{
+  "name": "memory-vault",
+  "owner": {
+    "name": "Jiaming Zhao"
+  },
+  "description": "The memory-vault plugin.",
+  "plugins": [
+    {
+      "name": "memory-vault",
+      "source": "./",
+      "description": "A memory for your coding agents: a folder of Markdown notes in your own Git repo, whose rules are loaded at the start of every session."
+    }
+  ]
+}

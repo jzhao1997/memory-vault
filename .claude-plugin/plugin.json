@@ -1,0 +1,11 @@
+{
+  "name": "memory-vault",
+  "version": "0.1.0",
+  "description": "A memory for your coding agents: a folder of Markdown notes in your own Git repo, whose rules are loaded at the start of every session.",
+  "author": {
+    "name": "Jiaming Zhao"
+  },
+  "repository": "https://github.com/jzhao1997/memory-vault",
+  "license": "MIT",
+  "keywords": ["memory", "knowledge-base", "notes", "markdown", "obsidian"]
+}

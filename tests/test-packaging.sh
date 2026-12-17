@@ -1,0 +1,98 @@
+#!/usr/bin/env bash
+. tests/lib.sh
+
+PLUGINS=".claude-plugin/plugin.json .codex-plugin/plugin.json .cursor-plugin/plugin.json"
+
+# Prints every value of the string field <name> in <file>, one a line.
+json_values() {
+  sed -n 's/.*"'"$1"'": *"\([^"]*\)".*/\1/p' "$2"
+}
+
+versions_match() {
+  local file
+  for file in $PLUGINS; do
+    assert_eq "$file $(json_values version "$file")" "$file 0.1.0"
+  done
+}
+
+names_match() {
+  local file
+  for file in $PLUGINS; do
+    # The first name is the plugin's, the second its author's.
+    assert_eq "$file $(json_values name "$file" | head -n 1)" "$file memory-vault"
+  done
+  file=.claude-plugin/marketplace.json
+  assert_eq "$(json_values name "$file" | grep -c '^memory-vault$')" 2
+  assert_eq "$(json_values source "$file")" "./"
+}
+
+# Runs scripts/run.cmd with the given arguments, as a tool on this system would.
+run_wrapper() {
+  if [ -n "$WINDOWS" ]; then
+    powershell.exe -NoProfile -Command "& '$(cygpath -w "$REPO/scripts/run.cmd")' $*; exit \$LASTEXITCODE" | tr -d '\r'
+    return "${PIPESTATUS[0]}"
+  fi
+  "$REPO/scripts/run.cmd" "$@"
+}
+
+make_vault() {
+  new_home
+  mkdir -p "$HOME/.memory-vault" "$HOME/my memory"
+  printf '# Rules\nRead "index.md"\n' > "$HOME/my memory/AGENTS.md"
+  printf '%s\n' "$HOME/my memory" > "$HOME/.memory-vault/path"
+}
+
+wrapper_runs() {
+  make_vault
+  local expected out
+  expected=$("${BASH:-bash}" scripts/session-start)
+  assert_contains "$expected" "# Rules"
+  out=$(run_wrapper session-start)
+  assert_eq "status $?" "status 0"
+  assert_eq "$out" "$expected"
+  assert_eq "$(run_wrapper session-start cursor)" "$("${BASH:-bash}" scripts/session-start cursor)"
+}
+
+wrapper_passes_on_the_status() {
+  local status=0
+  run_wrapper no-such-script > "$SCRATCH/out" 2>&1 || status=$?
+  assert_eq "$status" 127
+}
+
+# Runs the wrapper where Git Bash is in none of its usual places, with a Store launcher named
+# bash.exe and the system's own folder on the PATH, then the folders given. Both launch WSL.
+run_without_git_bash() {
+  local fake
+  fake=$(cygpath -w "$SCRATCH")\\fake
+  mkdir -p "$SCRATCH/fake/Microsoft/WindowsApps"
+  cp "$(cygpath -u "$SYSTEMROOT")/System32/where.exe" "$SCRATCH/fake/Microsoft/WindowsApps/bash.exe"
+  powershell.exe -NoProfile -Command "
+    # Windows sets ProgramFiles from ProgramW6432 in every new process.
+    \$env:ProgramFiles = '$fake'; \$env:ProgramW6432 = '$fake'
+    \${env:ProgramFiles(x86)} = '$fake'; \$env:LOCALAPPDATA = '$fake'
+    \$env:PATH = '$fake\\Microsoft\\WindowsApps;' + \$env:SystemRoot + '\\System32;$1'
+    & '$(cygpath -w "$REPO/scripts/run.cmd")' session-start; exit \$LASTEXITCODE" 2>&1 | tr -d '\r'
+  return "${PIPESTATUS[0]}"
+}
+
+wrapper_without_bash() {
+  [ -n "$WINDOWS" ] || return 0
+  make_vault
+  local out
+  out=$(run_without_git_bash "")
+  assert_eq "status $?" "status 0"
+  assert_eq "$out" ""
+}
+
+wrapper_skips_wsl() {
+  [ -n "$WINDOWS" ] || return 0
+  make_vault
+  assert_eq "$(run_without_git_bash "$(cygpath -w /bin)")" "$(bash scripts/session-start)"
+}
+
+wrapper_is_executable() {
+  assert_contains "$(git ls-files -s scripts/run.cmd)" "100755"
+}
+
+run_tests versions_match names_match wrapper_runs wrapper_passes_on_the_status \
+  wrapper_without_bash wrapper_skips_wsl wrapper_is_executable
