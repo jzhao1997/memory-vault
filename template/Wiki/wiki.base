@@ -1,0 +1,34 @@
+filters:
+  and:
+    - file.inFolder("Wiki")
+    - file.ext == "md"
+properties:
+  file.name:
+    displayName: Page
+  file.folder:
+    displayName: Folder
+  note.created:
+    displayName: Created
+  note.updated:
+    displayName: Last updated
+views:
+  - type: table
+    name: Oldest update first
+    order:
+      - file.name
+      - updated
+      - created
+      - file.folder
+    sort:
+      - property: updated
+        direction: ASC
+  - type: table
+    name: Recently updated
+    order:
+      - file.name
+      - updated
+      - created
+      - file.folder
+    sort:
+      - property: updated
+        direction: DESC

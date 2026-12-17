@@ -1,0 +1,64 @@
+filters:
+  and:
+    - or:
+        - file.inFolder("Plans")
+        - file.inFolder("Plans/archive")
+    - file.ext == "md"
+formulas:
+  stage: if(status == "in-progress", "1. In progress", if(status == "approved", "2. Approved", if(status == "proposed", "3. Proposed", if(status == "implemented", "4. Implemented", if(status == "rejected", "5. Rejected", "6. Unknown status")))))
+properties:
+  formula.stage:
+    displayName: Stage
+  file.name:
+    displayName: File
+  note.status:
+    displayName: Status
+  note.kind:
+    displayName: Kind
+  note.date:
+    displayName: Written
+  note.superseded-by:
+    displayName: Superseded by
+  note.implementation:
+    displayName: Implementation
+views:
+  - type: table
+    name: By status
+    groupBy:
+      property: formula.stage
+      direction: ASC
+    order:
+      - file.name
+      - kind
+      - date
+      - superseded-by
+      - implementation
+    sort:
+      - property: kind
+        direction: ASC
+      - property: date
+        direction: DESC
+  - type: table
+    name: Chronological
+    order:
+      - date
+      - file.name
+      - status
+      - kind
+    sort:
+      - property: date
+        direction: DESC
+  - type: table
+    name: Open work
+    filters:
+      and:
+        - status != "implemented"
+        - status != "rejected"
+    order:
+      - file.name
+      - status
+      - kind
+      - date
+    sort:
+      - property: date
+        direction: ASC
