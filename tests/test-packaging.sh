@@ -94,5 +94,17 @@ wrapper_is_executable() {
   assert_contains "$(git ls-files -s scripts/run.cmd)" "100755"
 }
 
+readme_commands() {
+  local readme part
+  readme=$(cat README.md)
+  for part in "claude plugin marketplace add jzhao1997/memory-vault" \
+    "claude plugin install memory-vault@memory-vault" \
+    "codex plugin marketplace add jzhao1997/memory-vault" \
+    "codex plugin add memory-vault@memory-vault" \
+    "/memory-vault:setup" "\$memory-vault:setup" "~/.cursor/plugins/local/memory-vault" experimental; do
+    assert_contains "$readme" "$part"
+  done
+}
+
 run_tests versions_match names_match wrapper_runs wrapper_passes_on_the_status \
-  wrapper_without_bash wrapper_skips_wsl wrapper_is_executable
+  wrapper_without_bash wrapper_skips_wsl wrapper_is_executable readme_commands
