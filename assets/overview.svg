@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 440" role="img" aria-labelledby="t d" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14">
+  <title id="t">How memory-vault works</title>
+  <desc id="d">A new session is given AGENTS.md by a hook. The rules send the agent to index.md, and the index to one page in Daily, Wiki or Plans. When you run wrap, it writes to the vault and commits. All of these files are in one folder, your private Git repo.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="900" height="440" rx="12" fill="#ffffff"/>
+
+  <rect x="210" y="24" width="670" height="300" rx="12" fill="#f3f0ff" stroke="#8b7bd8" stroke-width="1.5"/>
+  <text x="232" y="54" fill="#4b3fa0"><tspan font-weight="600">Your vault</tspan>: one folder, your private Git repo</text>
+
+  <g fill="none" stroke="#57606a" stroke-width="1.5" marker-end="url(#a)">
+    <path d="M150 190H234"/>
+    <path d="M376 190H434"/>
+    <path d="M576 190H664"/>
+    <path d="M620 190V118H664"/>
+    <path d="M620 190V262H664"/>
+    <path d="M85 362V344H305V326"/>
+  </g>
+  <text x="180" y="180" text-anchor="middle" fill="#57606a" font-size="13">hook</text>
+
+  <g fill="#ffffff" stroke="#8b7bd8" stroke-width="1.5">
+    <rect x="236" y="150" width="140" height="80" rx="8"/>
+    <rect x="436" y="150" width="140" height="80" rx="8"/>
+    <rect x="666" y="88" width="194" height="60" rx="8"/>
+    <rect x="666" y="160" width="194" height="60" rx="8"/>
+    <rect x="666" y="232" width="194" height="60" rx="8"/>
+  </g>
+  <g fill="#1f2328" stroke="#57606a" stroke-width="1.5">
+    <rect x="20" y="164" width="130" height="52" rx="26" fill="#f6f8fa"/>
+    <rect x="20" y="364" width="130" height="52" rx="26" fill="#f6f8fa"/>
+  </g>
+
+  <g text-anchor="middle" fill="#1f2328" font-weight="600">
+    <text x="85" y="195">New session</text>
+    <text x="85" y="395">You run wrap</text>
+    <text x="306" y="185">AGENTS.md</text>
+    <text x="506" y="178">index.md</text>
+    <text x="763" y="114">Daily/</text>
+    <text x="763" y="186">Wiki/</text>
+    <text x="763" y="258">Plans/</text>
+  </g>
+  <g text-anchor="middle" fill="#57606a" font-size="13">
+    <text x="306" y="206">the rules</text>
+    <text x="506" y="198">what is where,</text>
+    <text x="506" y="215">what comes next</text>
+    <text x="763" y="134">what we decided, and why</text>
+    <text x="763" y="206">how things work now</text>
+    <text x="763" y="278">work that is still open</text>
+  </g>
+  <text x="170" y="395" fill="#57606a" font-size="13">writes today's note, updates the index, and commits</text>
+</svg>

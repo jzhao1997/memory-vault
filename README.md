@@ -20,17 +20,7 @@ Keep that in one folder of notes, with a short index and a few strict rules. A h
 in front of the agent at the start of every session. The rules send it to the index, and the index
 sends it to the one page it needs.
 
-```mermaid
-flowchart LR
-    S([New session]) -->|hook| R[AGENTS.md<br/>the rules]
-    R --> I[index.md<br/>what is where,<br/>what comes next]
-    I -->|a topic| W[Wiki/<br/>how it works now]
-    I -->|resuming work| D[Daily/<br/>what we decided, and why]
-    I -->|open work| P[Plans/]
-    E([You run wrap]) --> D
-    E --> I
-    E --> G[(Your private<br/>Git repo)]
-```
+![A hook gives a new session the rules in AGENTS.md. They send the agent to index.md, and the index to one page in Daily, Wiki or Plans. Wrap writes to the vault and commits. All of it is one folder, your private Git repo.](assets/overview.svg)
 
 There is no database, no embeddings and no server. You can read, edit and delete everything in it.
 
