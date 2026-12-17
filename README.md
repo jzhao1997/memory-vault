@@ -20,7 +20,15 @@ Keep that in one folder of notes, with a short index and a few strict rules. A h
 in front of the agent at the start of every session. The rules send it to the index, and the index
 sends it to the one page it needs.
 
-![A hook gives a new session the rules in AGENTS.md. They send the agent to index.md, and the index to one page in Daily, Wiki or Plans. Wrap writes to the vault and commits. All of it is one folder, your private Git repo.](assets/overview.svg)
+![Your vault is one folder of notes in your own private Git repo. A new session reads AGENTS.md, the rules, loaded by a hook; then index.md; then only the page it needs from Daily, Wiki or Plans. Three skills write to the vault: setup, wrap and audit.](assets/overview.svg)
+
+You work with it through three skills. Ask in plain words; none of them starts on its own.
+
+| Skill | Say | What it does |
+| --- | --- | --- |
+| **setup** | "set up my memory vault" | Creates the vault, or connects one you already have. |
+| **wrap** | "wrap up" | Writes today's note, updates the index, and commits. |
+| **audit** | "audit this page", "audit all the pages" | Checks wiki pages against the code and fixes them. It asks you only where the code may be what is wrong. |
 
 There is no database, no embeddings and no server. You can read, edit and delete everything in it.
 
@@ -113,6 +121,9 @@ Then start a new session. It begins with the vault's rules.
   Claude Code, `$memory-vault:wrap` in Codex. It writes the daily note, updates the
   index, commits every vault file the session changed, and pushes if you agreed to that in setup. If
   nothing was decided, it writes nothing. The agent does not start it unasked.
+- **Ask for an audit** when the code has moved on: "audit this page", or "audit all the pages". The
+  agent checks the pages against the code, fixes them and commits. It asks you only where the code may
+  be what is wrong. A full audit reads a lot of code; if it stops, the next one goes on from there.
 - **Ask for a wiki page** when you have explained something twice: "write down how our deploys work".
 - **Ask for a plan** when work will span sessions. It goes in `Plans/`, and nothing in it is started
   until you approve it.

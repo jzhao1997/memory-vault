@@ -1,52 +1,75 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 440" role="img" aria-labelledby="t d" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 472" role="img" aria-labelledby="t d" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14">
   <title id="t">How memory-vault works</title>
-  <desc id="d">A new session is given AGENTS.md by a hook. The rules send the agent to index.md, and the index to one page in Daily, Wiki or Plans. When you run wrap, it writes to the vault and commits. All of these files are in one folder, your private Git repo.</desc>
+  <desc id="d">Your vault is one folder of notes in your own private Git repo. Every new session reads it in the same order: AGENTS.md, the rules, loaded by a hook; index.md, which page covers what; then only the page it needs, from Daily, Wiki or Plans. Three skills write to the vault when you ask: setup creates it, wrap saves a session, audit checks its pages against the code.</desc>
   <defs>
-    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L8 5L1 9" fill="none" stroke="#c9c3f2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
+    <marker id="u" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L8 5L1 9" fill="none" stroke="#8b7bd8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
   </defs>
-  <rect width="900" height="440" rx="12" fill="#ffffff"/>
 
-  <rect x="210" y="24" width="670" height="300" rx="12" fill="#f3f0ff" stroke="#8b7bd8" stroke-width="1.5"/>
-  <text x="232" y="54" fill="#4b3fa0"><tspan font-weight="600">Your vault</tspan>: one folder, your private Git repo</text>
+  <!-- The drawing has no background of its own: it must read on GitHub's light and dark pages. -->
+  <rect width="900" height="268" rx="18" fill="#352c73"/>
+  <text x="36" y="48" fill="#ffffff" font-size="22" font-weight="600">Your vault</text>
+  <text x="36" y="74" fill="#d5d0f5">One folder of notes, in your own private Git repo. Every new session reads it in this order:</text>
 
-  <g fill="none" stroke="#57606a" stroke-width="1.5" marker-end="url(#a)">
-    <path d="M150 190H234"/>
-    <path d="M376 190H434"/>
-    <path d="M576 190H664"/>
-    <path d="M620 190V118H664"/>
-    <path d="M620 190V262H664"/>
-    <path d="M85 362V344H305V326"/>
+  <g fill="#ffffff">
+    <rect x="36" y="100" width="252" height="136" rx="12"/>
+    <rect x="324" y="100" width="252" height="136" rx="12"/>
+    <rect x="612" y="100" width="252" height="136" rx="12"/>
   </g>
-  <text x="180" y="180" text-anchor="middle" fill="#57606a" font-size="13">hook</text>
-
-  <g fill="#ffffff" stroke="#8b7bd8" stroke-width="1.5">
-    <rect x="236" y="150" width="140" height="80" rx="8"/>
-    <rect x="436" y="150" width="140" height="80" rx="8"/>
-    <rect x="666" y="88" width="194" height="60" rx="8"/>
-    <rect x="666" y="160" width="194" height="60" rx="8"/>
-    <rect x="666" y="232" width="194" height="60" rx="8"/>
-  </g>
-  <g fill="#1f2328" stroke="#57606a" stroke-width="1.5">
-    <rect x="20" y="164" width="130" height="52" rx="26" fill="#f6f8fa"/>
-    <rect x="20" y="364" width="130" height="52" rx="26" fill="#f6f8fa"/>
+  <g fill="none" stroke="#c9c3f2" stroke-width="2" stroke-linecap="round" marker-end="url(#r)">
+    <path d="M295 168H317"/>
+    <path d="M583 168H605"/>
   </g>
 
-  <g text-anchor="middle" fill="#1f2328" font-weight="600">
-    <text x="85" y="195">New session</text>
-    <text x="85" y="395">You run wrap</text>
-    <text x="306" y="185">AGENTS.md</text>
-    <text x="506" y="178">index.md</text>
-    <text x="763" y="114">Daily/</text>
-    <text x="763" y="186">Wiki/</text>
-    <text x="763" y="258">Plans/</text>
+  <g fill="#f5f3ff" stroke="#c9c0f2" stroke-width="1.5">
+    <rect x="36" y="314" width="252" height="156" rx="12"/>
+    <rect x="324" y="314" width="252" height="156" rx="12"/>
+    <rect x="612" y="314" width="252" height="156" rx="12"/>
   </g>
-  <g text-anchor="middle" fill="#57606a" font-size="13">
-    <text x="306" y="206">the rules</text>
-    <text x="506" y="198">what is where,</text>
-    <text x="506" y="215">what comes next</text>
-    <text x="763" y="134">what we decided, and why</text>
-    <text x="763" y="206">how things work now</text>
-    <text x="763" y="278">work that is still open</text>
+  <g fill="none" stroke="#8b7bd8" stroke-width="2" stroke-linecap="round" marker-end="url(#u)">
+    <path d="M162 305V277"/>
+    <path d="M450 305V277"/>
+    <path d="M738 305V277"/>
   </g>
-  <text x="170" y="395" fill="#57606a" font-size="13">writes today's note, updates the index, and commits</text>
+
+  <g fill="#6552c4" font-size="13" font-weight="600">
+    <text x="56" y="128">1. Loaded by a hook</text>
+    <text x="344" y="128">2. Read first</text>
+    <text x="632" y="128">3. Only the page it needs</text>
+    <text x="56" y="342">Skill: once</text>
+    <text x="344" y="342">Skill: end of a session</text>
+    <text x="632" y="342">Skill: the code has changed</text>
+  </g>
+  <g fill="#1f2328" font-size="20" font-weight="600">
+    <text x="56" y="158">AGENTS.md</text>
+    <text x="344" y="158">index.md</text>
+    <text x="56" y="372">setup</text>
+    <text x="344" y="372">wrap</text>
+    <text x="632" y="372">audit</text>
+  </g>
+  <g fill="#1f2328" font-weight="600">
+    <text x="632" y="158">Daily/</text>
+    <text x="632" y="186">Wiki/</text>
+    <text x="632" y="214">Plans/</text>
+  </g>
+  <g fill="#57606a">
+    <text x="56" y="186">The rules: what goes where,</text>
+    <text x="56" y="206">and what to read when</text>
+    <text x="344" y="186">Which page covers what,</text>
+    <text x="344" y="206">and what comes next</text>
+    <text x="690" y="158">decisions, and why</text>
+    <text x="690" y="186">how things work now</text>
+    <text x="690" y="214">work still open</text>
+    <text x="56" y="398">Creates your vault, or connects</text>
+    <text x="56" y="418">one you already have</text>
+    <text x="344" y="398">Writes today's note, updates</text>
+    <text x="344" y="418">the index, and commits</text>
+    <text x="632" y="398">Checks pages against the code,</text>
+    <text x="632" y="418">and fixes what is out of date</text>
+  </g>
+  <g fill="#6552c4" font-style="italic">
+    <text x="56" y="450">“set up my memory vault”</text>
+    <text x="344" y="450">“wrap up”</text>
+    <text x="632" y="450">“audit this page”</text>
+  </g>
 </svg>

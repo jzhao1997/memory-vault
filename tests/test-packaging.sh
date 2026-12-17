@@ -11,7 +11,7 @@ json_values() {
 versions_match() {
   local file
   for file in $PLUGINS; do
-    assert_eq "$file $(json_values version "$file")" "$file 0.1.0"
+    assert_eq "$file $(json_values version "$file")" "$file 0.2.0"
   done
 }
 
