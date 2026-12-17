@@ -61,6 +61,23 @@ It asks where your notes should go and whether you want a private GitHub repo fo
 
 You can also [install it by hand](docs/install.md).
 
+## Updating
+
+In a terminal, for Claude Code:
+
+```
+claude plugin marketplace update memory-vault
+claude plugin update memory-vault@memory-vault
+```
+
+For Codex:
+
+```
+codex plugin marketplace upgrade memory-vault
+```
+
+An update changes the plugin, never your notes or your rules.
+
 ## Using it
 
 Work as usual. When a topic is in the index, the agent reads its page before it answers. The rest you

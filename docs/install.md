@@ -79,14 +79,9 @@ have new commits, the push fails, the agent tells you, and you merge.
 
 ## Updating
 
-```
-claude plugin marketplace update memory-vault
-claude plugin update memory-vault@memory-vault
-codex plugin marketplace upgrade memory-vault
-```
-
-Updating the plugin never touches your vault, so your `AGENTS.md` stays as it is. To see what a newer
-version of the template changed, compare the two, with your vault's path in place of `~/memory`:
+The commands are in the [README](../README.md#updating). Updating the plugin never touches your vault,
+so your `AGENTS.md` stays as it is. To see what a newer version of the template changed, compare the
+two, with your vault's path in place of `~/memory`:
 
 ```
 git clone https://github.com/jzhao1997/memory-vault
