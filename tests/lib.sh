@@ -18,6 +18,8 @@ new_home() {
 
 fail() {
   echo "FAIL $TEST: $1"
+  # Shows the failure on the run's page, where no one needs to sign in to read it.
+  [ -z "${GITHUB_ACTIONS:-}" ] || echo "::error title=$TEST::${1//$'\n'/%0A}"
   exit 1
 }
 
