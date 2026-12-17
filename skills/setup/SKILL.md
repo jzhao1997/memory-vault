@@ -46,9 +46,18 @@ before everything else.
 
 ## 3. Git
 
-The vault is the user's own repo. Nothing is left to do here, and you can go to step 4, only if all
-three hold: `git ls-files --error-unmatch AGENTS.md index.md` succeeds, there is a remote, and
-`git config --local memory-vault.push` prints `true` or `false`. Otherwise do what is missing.
+The vault is the user's own repo. Nothing is left to do here, and you can go to step 4, only if both
+hold: `git ls-files --error-unmatch AGENTS.md index.md` succeeds, and
+`git config --local memory-vault.push` prints `true` or `false`. Otherwise do what is missing. If it
+prints `false` and the user now asks for a remote or for pushing, go to item 4 or 5.
+
+If a Git command in the vault fails with `dubious ownership`, the folder belongs to another user
+account than the one Git runs as. Codex's sandbox on Windows is such an account, in both directions:
+it refuses a vault the user made, and the user's Git refuses a vault the sandbox made. Explain that,
+and offer `git config --global --add safe.directory <vault>`, with the path as `vault inspect` was
+given it, in forward slashes. It tells Git, in the user's own settings, to trust this one folder. Run
+it only after a yes. After a no, say that Git commands in the vault will need the user's approval to
+run outside the sandbox, and carry on.
 
 1. If the folder is not a repo, run `git init` in it.
 2. If `git config user.name` or `git config user.email` is empty there, ask for both and set them
@@ -58,8 +67,8 @@ three hold: `git ls-files --error-unmatch AGENTS.md index.md` succeeds, there is
    holds other files that are not committed, notes from before it had Git for example, list them and
    commit them only after a yes.
 4. If there is no remote, offer a **private** GitHub repo, so that the notes have a copy and can
-   reach another machine. If the user says no, the vault stays on this machine; they can run setup
-   again later. After a yes:
+   reach another machine. If the user says no, the vault stays on this machine; they can ask setup
+   for a remote later. After a yes:
    - If `gh auth status` succeeds, offer the name `memory`, then run
      `gh repo create <name> --private --source <vault> --remote origin --push`.
    - Otherwise ask the user to create an empty repo at https://github.com/new, with **Private**
@@ -69,7 +78,8 @@ three hold: `git ls-files --error-unmatch AGENTS.md index.md` succeeds, there is
    the notes may be pushed there. Push only after a yes to both.
 6. Record the answer, because the wrap skill pushes only if it is `true`:
    `git config --local memory-vault.push true` once the user has agreed to a private remote, `false`
-   if they said no to a remote that is there.
+   if they said no, to a new remote or to one that is there. With `false` recorded, setup does not
+   ask again.
 
 If a push fails, show Git's message and carry on: the vault works without it. Signing in is between
 the user and Git or `gh`. Never ask for, read or store a password or token, and never force a push.
