@@ -25,10 +25,10 @@ User preferences do not go here; they go in the agent's own memory.
    - Several rows match: the project's page first; a general page only if the question is about
      the general pattern.
    - No row matches: search the vault for the identifier (`aliases:` carry class and method names).
-   - Page over ~30 KB: never read it whole. List its outline (search for `^#`, and for the bold
-     leads `^\*\*` and `^- \*\*`), then read only the line ranges you need.
 3. **Read `Daily/` and `Plans/` only** to resume work, reconstruct history, or work on that
    initiative. To resume, open the daily note that Recent Sessions points to.
+4. **Never read a file over ~30 KB whole**, whatever folder it is in. List its outline (search for
+   `^#`, and for the bold leads `^\*\*` and `^- \*\*`), then read only the line ranges you need.
 
 ## Writing Memory
 
@@ -61,6 +61,9 @@ User preferences do not go here; they go in the agent's own memory.
   implementation plan, if the design has one.
 - `kind:` is `design`, `implementation` or `roadmap`. Related plans go in `design:`,
   `implementation:` or `superseded-by:`; history goes in the *Status log* callout.
+- A plan with child plans (a roadmap, a design) is read at every resume and does not repeat them:
+  one Status log line per event (date, what, the child's link, commit), and an item whose plan is
+  archived is cut down to one line with that link.
 - `index.md` has one line per open piece of work: the design, with its current implementation plan
   on the same line. When a plan is implemented or rejected, `git mv` it to `Plans/archive/` and
   remove it from the index.

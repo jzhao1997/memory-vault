@@ -33,6 +33,8 @@ takeaways into its one principles section.
   sections that fit: the starting question, the decisions and corrections that shaped the
   outcome, the final shape, what is open or next, principles worth preserving.
 - Write only what the session holds. Don't fill a section for its own sake.
+- Don't repeat what a plan or a wiki page holds (counts, measurements, findings, a design): give
+  the reasoning and link the note.
 - Write dates as absolute dates. Link the daily notes, plans and wiki pages it touches.
 - Never write a password, token or key into a note.
 
@@ -72,3 +74,8 @@ there, staged or not; they stay as they are.
 Name the file written and the index entry, the commit, whether it was pushed and if not why, and
 every changed file in the vault that was left out of the commit. If a wiki page should be updated
 from this session, say which, but don't do it unless the user asks.
+
+A plan may be long: its size is not a fault. But if a roadmap or a design this session changed
+repeats its child plans (Status log entries longer than one line, an item still written out in
+full whose plan is archived), name it and what could go. Every session that resumes the work pays
+for that text. Don't cut it unless the user asks.
