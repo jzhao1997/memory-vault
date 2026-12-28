@@ -137,6 +137,27 @@ cursor_json() {
   assert_eq "$OUT" '{"additional_context": "memory-vault: the vault is at '"$VAULT"'. Its rules follow; every path in them is relative to it.\n\nsay \"hi\" \\ a\tb & c\nsecond \u001b line\r\nend"}'
 }
 
+subagent_json() {
+  local name='my "vault" é 记忆'
+  [ -n "$WINDOWS" ] && name='my vault é 记忆'
+  new_vault "$name"
+  printf '# Rules\nRULES-BODY\n' > "$VAULT/AGENTS.md"
+  hook subagent
+  local shown=${VAULT//\"/\\\"}
+  assert_eq "$OUT" '{"hookSpecificOutput": {"hookEventName": "SubagentStart", "additionalContext": "memory-vault: the user'"'"'s memory vault is at '"$shown"'. Before you read or write a file in it, read its rules, '"$shown"'/AGENTS.md. What they tell a session to do at its start is the main session'"'"'s to do, not yours."}}'
+  assert_not_contains "$OUT" "RULES-BODY"
+}
+
+# A subagent is told nothing about a vault that is not there: the main session was.
+subagent_without_vault() {
+  new_home
+  hook subagent
+  assert_eq "$OUT" ""
+  write_path "$HOME/nowhere"
+  hook subagent
+  assert_eq "$OUT" ""
+}
+
 writes_nothing() {
   new_vault
   printf '# Rules\n' > "$VAULT/AGENTS.md"
@@ -159,5 +180,5 @@ userprofile_without_home() {
 }
 
 run_tests no_path_file empty_path_file vault_missing rules_missing normal at_limit over_limit \
-  bytes_not_characters powershell_path_file odd_path path_ends_in_a0 cursor_json writes_nothing \
+  bytes_not_characters powershell_path_file odd_path path_ends_in_a0 cursor_json subagent_json subagent_without_vault writes_nothing \
   userprofile_without_home

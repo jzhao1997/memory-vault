@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Prints what a session is told at its start: where the user's memory vault is, and its rules.
 # With "cursor", prints the same text as the JSON object Cursor expects.
+# With "subagent", prints what a subagent is told at its start, as the JSON object Claude Code
+# expects: where the vault is and to read its rules before using it. Nothing if there is no vault.
 # Always exits 0 and writes nothing to disk: a broken vault must not stop a session.
 
 # Bytes, not characters: the limit is in bytes, and escaping ASCII bytes leaves UTF-8 intact.
@@ -40,6 +42,13 @@ print_text() {
   fi
 }
 
+# A subagent gets a pointer and not the rules: most subagents never open the vault.
+print_subagent_text() {
+  local rules="$VAULT/AGENTS.md"
+  [ -n "$VAULT" ] && [ -f "$rules" ] && [ -r "$rules" ] || return 0
+  echo "memory-vault: the user's memory vault is at $VAULT. Before you read or write a file in it, read its rules, $rules. What they tell a session to do at its start is the main session's to do, not yours."
+}
+
 # Prints $1 as the inside of a JSON string.
 escape_json() {
   local text=$1 code hex char
@@ -57,10 +66,16 @@ escape_json() {
 }
 
 read_vault_path
-if [ "${1:-}" = cursor ]; then
-  text=$(print_text)
-  printf '{"additional_context": "%s"}\n' "$(escape_json "$text")"
-else
-  print_text
-fi
+case "${1:-}" in
+  cursor)
+    text=$(print_text)
+    printf '{"additional_context": "%s"}\n' "$(escape_json "$text")"
+    ;;
+  subagent)
+    text=$(print_subagent_text)
+    [ -z "$text" ] ||
+      printf '{"hookSpecificOutput": {"hookEventName": "SubagentStart", "additionalContext": "%s"}}\n' "$(escape_json "$text")"
+    ;;
+  *) print_text ;;
+esac
 exit 0

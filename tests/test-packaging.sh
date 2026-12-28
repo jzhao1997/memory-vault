@@ -11,7 +11,7 @@ json_values() {
 versions_match() {
   local file
   for file in $PLUGINS; do
-    assert_eq "$file $(json_values version "$file")" "$file 0.2.2"
+    assert_eq "$file $(json_values version "$file")" "$file 0.2.3"
   done
 }
 
@@ -122,6 +122,16 @@ wrapper_is_executable() {
   assert_contains "$(git ls-files -s scripts/run.cmd)" "100755"
 }
 
+# Claude Code's subagent hook is in a file of its own: Codex reads hooks/hooks.json too.
+claude_hooks() {
+  local file
+  file=$(json_values hooks .claude-plugin/plugin.json)
+  assert_eq "$file" "./hooks/hooks-claude.json"
+  assert_contains "$(cat "$file")" '"SubagentStart"'
+  assert_contains "$(cat "$file")" 'scripts/session-start\" subagent'
+  assert_not_contains "$(cat hooks/hooks.json)" "SubagentStart"
+}
+
 install_docs() {
   local install part
   assert_contains "$(cat README.md)" \
@@ -138,4 +148,4 @@ install_docs() {
 
 run_tests versions_match names_match wrapper_runs wrapper_passes_on_the_status \
   wrapper_without_bash wrapper_skips_wsl wrapper_finds_bash_beside_git \
-  wrapper_keeps_the_folder wrapper_is_executable install_docs
+  wrapper_keeps_the_folder wrapper_is_executable claude_hooks install_docs
